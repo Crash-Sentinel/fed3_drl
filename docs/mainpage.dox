@@ -1,0 +1,60 @@
+/**
+ * @mainpage
+ *
+ * @note There is still more documentation to do, will be updated soon.
+ *
+ * @section intro Introduction
+ *
+ * Welcome to the documentation for the Differential Reinforcement of Low Rates (DRL)
+ * for the FED3 device by Kravitz Labs.
+ * 
+ * My goal with documenting this is to be as thorough as possible without being overbearing.
+ * 
+ * The DRL algorithm here is time based rather than action based, and since it is open source
+ * at least in the sense you reading this can view and modify the source code, it can easily be modified for
+ * different timing intervals and the sort.
+ *
+ * Be sure to check out the other sections below for more information about how to use or reprogram for yourself.
+ * 
+ * @section source Source Code
+ *
+ * Browse the source files using the Files tab.
+ *
+ * @section flowchart Flow Chart
+ *
+ * Flow chart of the basic algorithm below:
+ * 
+ * @dot
+ * digraph DataFlow {
+ *  rankdir=TB;
+ *  node [fontname="Helvetica,Arial,sans-serif"];
+ *  edge [fontname="Helvetica,Arial,sans-serif"]; 
+ * 
+ *  start [shape=circle, label="Start", style=filled, fillcolor=lightgrey];
+ *  wait_until [shape=box, label="wait until mouse responds", style=filled, fillcolor=white];
+ *  cue_stim [shape=box, label="Cue lights / stimulus", style=filled, fillcolor=white];
+ *  log_nose_poked [shape=box, label="Log which side has been poked", style=filled, fillcolor=white];
+ *  feed [shape=box, label="Feed", style=filled, fillcolor=white];
+ *  recalc [shape=box, label="Recalculate next available time", style=filled, fillcolor=white];
+ *  if_behav_sec [shape=diamond, label="Is (currentTime) >= (behaviorWaitTime)?" style=filled, fillcolor=pink];
+ *  if_mouse_stim [shape=diamond, label="Has mouse poked correct location?" style=filled, fillcolor=pink];
+ *  log_incorrect [shape=box, label="Log incorrect poke", style=filled, fillcolor=white]; 
+ * 
+ *  start -> wait_until
+ *  wait_until -> log_nose_poked [label="If mouse poked"];
+ *  log_nose_poked -> wait_until [label="When done"];
+ * 
+ *  wait_until -> if_behav_sec
+ *  if_behav_sec -> wait_until [label="No"];
+ *  if_behav_sec -> cue_stim [label="Yes"];
+ *  cue_stim -> if_mouse_stim
+ * 
+ *  if_mouse_stim -> feed [label="Yes"];
+ *  if_mouse_stim -> log_incorrect [label="No"];
+ *  log_incorrect -> if_mouse_stim
+ * 
+ *  feed -> recalc
+ *  recalc-> wait_until
+ * }
+ * @enddot
+ */
