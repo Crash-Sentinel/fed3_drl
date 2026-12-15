@@ -5,7 +5,7 @@
 #include <SdFat.h>
 #include <FED3.h>
 
-static String filename = "TEST_MM_DD_YY_";
+static String filename = "FED_DRL_DATA_ALL_";
 
 // increments when a new session is detected
 static int currentSessionIndex = 1;
