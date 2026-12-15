@@ -1,0 +1,25 @@
+
+#pragma once
+
+#include "RTClib.h"
+#include <SdFat.h>
+#include <FED3.h>
+
+static String filename = "TEST_MM_DD_YY_";
+
+// increments when a new session is detected
+static int currentSessionIndex = 1;
+static int currentTrial = 1;
+
+extern FED3 fed3;
+extern DateTime now, lastRecorded;
+extern unsigned long millisec;
+
+extern RTC_PCF8523 rtc_1;
+extern SdFat SD;
+extern File logBetterFile;
+
+void logLeftPokeBetter(unsigned long*);
+void logRightPokeBetter(unsigned long*);
+void logBetterHeader();
+void logBetter(unsigned long*);
