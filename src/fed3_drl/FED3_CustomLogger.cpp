@@ -11,7 +11,7 @@ DateTime lastRecorded = DateTime(ARB_CONSTANT);
 
 File logBetterFile;
 
-void logLeftPokeBetter(unsigned long *initialMillis){
+void logLeftPokeBetter(unsigned long *initialMillis, bool isFedPoke){
   if (fed3.PelletAvailable == false){
     fed3.leftPokeTime = millis();
     fed3.LeftCount ++;
@@ -30,12 +30,12 @@ void logLeftPokeBetter(unsigned long *initialMillis){
     // this might be a bad idea, especially if the mice / rats like poking both holes the machine
     // fed3.rightInterval = 0.0;
 
-    logBetter(initialMillis);
+    logBetter(initialMillis, isFedPoke);
     fed3.Left = false;
   }
 }
 
-void logRightPokeBetter(unsigned long *initialMillis){
+void logRightPokeBetter(unsigned long *initialMillis, bool isFedPoke){
   if (fed3.PelletAvailable == false){
     fed3.rightPokeTime = millis();
     fed3.RightCount ++;
@@ -54,7 +54,7 @@ void logRightPokeBetter(unsigned long *initialMillis){
     // this might be a bad idea, especially if the mice / rats like poking both holes the machine
     // fed3.leftInterval = 0.0;
 
-    logBetter(initialMillis);
+    logBetter(initialMillis, isFedPoke);
     fed3.Right = false; 
   }
 }
@@ -74,9 +74,12 @@ void logBetterHeader() {
     logBetterFile.print(",");
     logBetterFile.print("Current Session");
     logBetterFile.print(",");
-    logBetterFile.print("Right Poke Interval (ms; how long rat stuck nose)");
+    logBetterFile.print("Right Poke Interval (ms how long rat stuck nose)");
     logBetterFile.print(",");
-    logBetterFile.print("Left Poke Interval (ms; how long rat stuck nose)");
+    logBetterFile.print("Left Poke Interval (ms how long rat stuck nose)");
+    logBetterFile.print(",");
+
+    logBetterFile.print("Retrival Interval (ms)");
     logBetterFile.print(",");
 
     logBetterFile.print("\n");
@@ -87,7 +90,7 @@ void logBetterHeader() {
   }
 }
 
-void logBetter(unsigned long *initialMillis) {
+void logBetter(unsigned long *initialMillis, bool isFedPoke) {
   File logBetterFile = fed3.SD.open((filename + ".csv"), FILE_WRITE);
   now = fed3.getRTC().now();
   
@@ -112,21 +115,22 @@ void logBetter(unsigned long *initialMillis) {
   logBetterFile.print(now.second());
   logBetterFile.print(",");
 
-  // Create a new interval after about 3 hours of inactivity
-  if (now.hour() >= lastRecorded.hour() + 3) {   
+  // Create a new interval after about 1 hour of inactivity
+  if (now.hour() >= lastRecorded.hour() + 1) {   
     // name has the same value here that sessiontype has in the actual file
     currentSessionIndex++;
     currentTrial = 0;
+    lastRecorded = DateTime(ARB_CONSTANT);
     *initialMillis = millis();
   }
 
   // logging the last interval (gives the seconds that have passed from last trial, gives 0 if this is the first trial)
   if (lastRecorded.unixtime() == DateTime(ARB_CONSTANT).unixtime()) {
     logBetterFile.print(0);
-    lastRecorded = now;
   } else {
     logBetterFile.print((now - lastRecorded).seconds());
   }
+  lastRecorded = now;
   logBetterFile.print(",");
 
   // Logging Time in millisecond (difference of what the current millisecond is from the first experiment running)
@@ -145,7 +149,13 @@ void logBetter(unsigned long *initialMillis) {
   logBetterFile.print(",");
   logBetterFile.print(fed3.leftInterval);
 
-  lastRecorded = now;
+  logBetterFile.print(",");
+  if (isFedPoke) {
+    logBetterFile.print(fed3.retInterval);
+  } else {
+    logBetterFile.print("0");
+  }
+  
   currentTrial++;
 
   logBetterFile.print("\n");

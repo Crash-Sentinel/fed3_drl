@@ -19,7 +19,7 @@ extern RTC_PCF8523 rtc_1;
 extern SdFat SD;
 extern File logBetterFile;
 
-void logLeftPokeBetter(unsigned long*);
-void logRightPokeBetter(unsigned long*);
+void logLeftPokeBetter(unsigned long*, bool);
+void logRightPokeBetter(unsigned long*, bool);
 void logBetterHeader();
-void logBetter(unsigned long*);
+void logBetter(unsigned long*, bool);

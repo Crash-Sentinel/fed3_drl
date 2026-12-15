@@ -45,23 +45,25 @@ void loop() {
     fed3.pixelsOn(0, 0, 10, 0);
 
     if (fed3.Left) {
-      logLeftPokeBetter(&initialMillis);
-      fed3.Feed();
+      fed3.Feed(logBetter, &initialMillis, true);
+      // logLeftPokeBetter(&initialMillis, true);
       alreadyFed = true;
     }
 
-    if (fed3.Right) logRightPokeBetter(&initialMillis);
+    if (fed3.Right) {
+      logRightPokeBetter(&initialMillis, false);
+    }
 
   } else {
     fed3.pixelsOff();
 
     if (fed3.Left)  {
-      logLeftPokeBetter(&initialMillis);
+      logLeftPokeBetter(&initialMillis, false);
       alreadyFed = true; // stop allowing reward for cycle if rat tries to feed before time interval
     }
 
     if (fed3.Right) {
-      logRightPokeBetter(&initialMillis);
+      logRightPokeBetter(&initialMillis, false);
       alreadyFed = true; // stop allowing reward for cycle if rat tries to feed before time interval
     }
       
