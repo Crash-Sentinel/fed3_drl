@@ -17,7 +17,11 @@ void logLeftPokeBetter(unsigned long *initialMillis, bool isFedPoke){
     fed3.LeftCount ++;
     fed3.leftInterval = 0.0;
     while (digitalRead (LEFT_POKE) == LOW) {}  //Hang here until poke is clear
-    fed3.leftInterval = (millis()-fed3.leftPokeTime);
+
+    // clamping leftInterval
+    unsigned long tempMillis = millis();
+    fed3.leftInterval = (tempMillis-fed3.leftPokeTime > INT_MAX) ? INT_MAX : tempMillis-fed3.leftPokeTime;
+
     fed3.UpdateDisplay();
     fed3.DisplayLeftInt();
     if (fed3.leftInterval < fed3.minPokeTime) {
@@ -41,7 +45,11 @@ void logRightPokeBetter(unsigned long *initialMillis, bool isFedPoke){
     fed3.RightCount ++;
     fed3.rightInterval = 0.0;
     while (digitalRead (RIGHT_POKE) == LOW) {} //Hang here until poke is clear
-    fed3.rightInterval = (millis()-fed3.rightPokeTime);
+    
+    // clamping rightInterval
+    unsigned long tempMillis = millis();
+    fed3.rightInterval = (temp-fed3.rightPokeTime > INT_MAX) ? INT_MAX : temp-fed3.rightPokeTime;
+    
     fed3.UpdateDisplay();
     fed3.DisplayRightInt();
     if (fed3.rightInterval < fed3.minPokeTime) {
@@ -67,6 +75,8 @@ void logBetterHeader() {
     logBetterFile.print(",");
     
     logBetterFile.print("Time");
+    logBetterFile.print(",");
+    logBetterFile.print("Event");
     logBetterFile.print(",");
     logBetterFile.print("Time Elapsed (seconds)");
     logBetterFile.print(",");
@@ -113,6 +123,10 @@ void logBetter(unsigned long *initialMillis, bool isFedPoke) {
   if (now.second() < 10)
     logBetterFile.print("0");      // Trick to add leading zero for formatting
   logBetterFile.print(now.second());
+  logBetterFile.print(",");
+
+  // Logging event
+  logBetterFile.print(fed3.Event);
   logBetterFile.print(",");
 
   // Create a new interval after about 1 hour of inactivity
