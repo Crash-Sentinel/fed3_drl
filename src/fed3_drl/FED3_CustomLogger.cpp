@@ -11,61 +11,127 @@ DateTime lastRecorded = DateTime(ARB_CONSTANT);
 
 File logBetterFile;
 
-void logLeftPokeBetter(unsigned long *initialMillis, bool isFedPoke){
-  if (fed3.PelletAvailable == false){
-    fed3.leftPokeTime = millis();
-    fed3.LeftCount ++;
+void logPokeBetter(unsigned long *initialMillis, bool isFedPoke, bool isLeftFirst) {
+  if (fed3.PelletAvailable == false) {
+    unsigned long startMillis = millis();
+
+    fed3.leftPokeTime = startMillis;
+    fed3.rightPokeTime = startMillis;
+
     fed3.leftInterval = 0.0;
-    while (digitalRead (LEFT_POKE) == LOW) {}  //Hang here until poke is clear
-
-    // clamping leftInterval
-    unsigned long tempMillis = millis();
-    fed3.leftInterval = (tempMillis-fed3.leftPokeTime > INT_MAX) ? INT_MAX : tempMillis-fed3.leftPokeTime;
-
-    fed3.UpdateDisplay();
-    fed3.DisplayLeftInt();
-    if (fed3.leftInterval < fed3.minPokeTime) {
-      fed3.Event = "LeftShort";
-    }
-    else{
-      fed3.Event = "Left";
-    }
-
-    // this might be a bad idea, especially if the mice / rats like poking both holes the machine
-    // fed3.rightInterval = 0.0;
-
-    logBetter(initialMillis, isFedPoke);
-    fed3.Left = false;
-  }
-}
-
-void logRightPokeBetter(unsigned long *initialMillis, bool isFedPoke){
-  if (fed3.PelletAvailable == false){
-    fed3.rightPokeTime = millis();
-    fed3.RightCount ++;
     fed3.rightInterval = 0.0;
-    while (digitalRead (RIGHT_POKE) == LOW) {} //Hang here until poke is clear
-    
-    // clamping rightInterval
-    unsigned long tempMillis = millis();
-    fed3.rightInterval = (temp-fed3.rightPokeTime > INT_MAX) ? INT_MAX : temp-fed3.rightPokeTime;
-    
-    fed3.UpdateDisplay();
-    fed3.DisplayRightInt();
-    if (fed3.rightInterval < fed3.minPokeTime) {
-      fed3.Event = "RightShort";
+
+    bool finishedLeft = false;
+    bool finishedRight = false;
+    bool bothActivated = false;
+
+    while (digitalRead(LEFT_POKE) == LOW || digitalRead(RIGHT_POKE) == LOW) {
+      if (digitalRead(LEFT_POKE) == LOW && digitalRead(RIGHT_POKE) == LOW) bothActivated = true;
+      
+      if (finishedLeft == false || digitalRead(LEFT_POKE) == HIGH) {
+        unsigned long tempMillis = millis();
+        fed3.leftInterval = (tempMillis - fed3.leftPokeTime > INT_MAX) ? INT_MAX : tempMillis - fed3.leftPokeTime;
+        fed3.LeftCount ++;
+        finishedLeft = true;
+      }
+
+      if (finishedRight == false || digitalRead(RIGHT_POKE) == HIGH) {
+        unsigned long tempMillis = millis();
+        fed3.rightInterval = (tempMillis - fed3.rightPokeTime > INT_MAX) ? INT_MAX : tempMillis - fed3.rightPokeTime; 
+        fed3.RightCount ++;
+        finishedRight = true;
+      }
     }
-    else{
+
+    if (bothActivated) {
+      fed3.Event = "DualPoke";
+    } else if (isLeftFirst) {
+      fed3.Event = "Left";
+
+      if (fed3.leftInterval < fed3.minPokeTime) {
+        fed3.Event = "ShortLeft";
+      }
+    } else {
       fed3.Event = "Right";
+
+      if (fed3.rightInterval < fed3.minPokeTime) {
+        fed3.Event = "ShortRight";
+      }
     }
+  } 
 
-    // this might be a bad idea, especially if the mice / rats like poking both holes the machine
-    // fed3.leftInterval = 0.0;
+  fed3.UpdateDisplay();
 
-    logBetter(initialMillis, isFedPoke);
-    fed3.Right = false; 
+  if (fed3.leftInterval == 0.0) {
+    fed3.DisplayRightInt();
+  } else if (fed3.rightInterval == 0.0) {
+    fed3.DisplayLeftInt();
+  } else {
+    fed3.DisplayLeftInt();
+    fed3.DisplayRightInt();
   }
+  
+  logBetter(initialMillis, isFedPoke);
+  fed3.Left = false;
+  fed3.Right = false;
+
 }
+
+// void logLeftPokeBetter(unsigned long *initialMillis, bool isFedPoke){
+//   if (fed3.PelletAvailable == false){
+//     fed3.leftPokeTime = millis();
+//     fed3.LeftCount ++;
+//     fed3.leftInterval = 0.0;
+//     while (digitalRead (LEFT_POKE) == LOW) {}  //Hang here until poke is clear
+
+//     // clamping leftInterval
+//     unsigned long tempMillis = millis();
+//     fed3.leftInterval = (tempMillis-fed3.leftPokeTime > INT_MAX) ? INT_MAX : tempMillis-fed3.leftPokeTime;
+
+//     fed3.UpdateDisplay();
+//     fed3.DisplayLeftInt();
+//     if (fed3.leftInterval < fed3.minPokeTime) {
+//       fed3.Event = "LeftShort";
+//     }
+//     else{
+//       fed3.Event = "Left";
+//     }
+
+//     // this might be a bad idea, especially if the mice / rats like poking both holes the machine
+//     // fed3.rightInterval = 0.0;
+
+//     logBetter(initialMillis, isFedPoke);
+//     fed3.Left = false;
+//   }
+// }
+
+// void logRightPokeBetter(unsigned long *initialMillis, bool isFedPoke){
+//   if (fed3.PelletAvailable == false){
+//     fed3.rightPokeTime = millis();
+//     fed3.RightCount ++;
+//     fed3.rightInterval = 0.0;
+//     while (digitalRead (RIGHT_POKE) == LOW) {} //Hang here until poke is clear
+    
+//     // clamping rightInterval
+//     unsigned long tempMillis = millis();
+//     fed3.rightInterval = (temp-fed3.rightPokeTime > INT_MAX) ? INT_MAX : temp-fed3.rightPokeTime;
+    
+//     fed3.UpdateDisplay();
+//     fed3.DisplayRightInt();
+//     if (fed3.rightInterval < fed3.minPokeTime) {
+//       fed3.Event = "RightShort";
+//     }
+//     else{
+//       fed3.Event = "Right";
+//     }
+
+//     // this might be a bad idea, especially if the mice / rats like poking both holes the machine
+//     // fed3.leftInterval = 0.0;
+
+//     logBetter(initialMillis, isFedPoke);
+//     fed3.Right = false; 
+//   }
+// }
 
 void logBetterHeader() {
   if (!fed3.SD.exists(filename + ".csv")) {
